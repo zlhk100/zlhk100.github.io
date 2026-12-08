@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zlhk100.github.io/">
 <meta property="og:title" content="Lei Zhou — Principal Systems Architect & Technical Leader">
-<meta property="og:description" content="Mixed-criticality virtualisation, full-stack platform security and Physical AI. Reliability, safety and security engineered in and demonstrated with measured evidence.">
+<meta property="og:description" content="Mixed-criticality virtualisation, full-stack platform security and Physical AI. Predictable, secure and accountable behaviour, engineered in and demonstrated with measured evidence.">
 <meta property="og:image" content="https://zlhk100.github.io/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/atom+xml" title="Lei Zhou — updates" href="feed.xml">
@@ -107,8 +107,15 @@ a:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius
 @media (min-width:1021px){.hero .plain{max-width:min(660px,calc(100% - 340px))}}
 .nb{white-space:nowrap}
 .record{padding-bottom:56px}
+.pgrid{display:grid;grid-template-columns:1fr 400px;gap:48px;align-items:center}
+.galton{margin:0}
+.galton canvas{display:block;width:100%;aspect-ratio:420/400}
+.galton figcaption{margin:12px 0 0;text-align:center;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text-head)}
+@media (max-width:1020px){.pgrid{grid-template-columns:1fr;gap:32px}.galton{max-width:380px;margin:0 auto}}
 .purpose{padding-top:44px;padding-bottom:0;border-bottom:0}
 .mv{max-width:var(--max-w)}
+.mv .label{margin-top:28px}
+.mv .label:first-child{margin-top:0}
 .mv p.why{font-family:var(--sans);font-weight:400;font-size:16.5px;line-height:1.65;color:var(--text);margin:14px 0 0}
 .mv p.why:first-of-type{margin-top:20px}
 .mv p{font-family:var(--serif);font-weight:300;font-size:clamp(20px,2vw,23px);line-height:1.38;color:var(--text-head);margin:8px 0 0}
@@ -223,7 +230,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <p class="role">Principal Systems Architect &amp; Technical Leader</p>
   <p class="where">Toronto area, Canada</p>
 
-  <p class="thesis">Reliability, safety and security are engineered in, by design and by disciplined, traceable process: isolation, diverse redundancy and independence, demonstrated with measured evidence, never assumed.</p>
+  <p class="thesis">Predictable, secure and accountable behaviour is engineered in, by design and by disciplined, traceable process: isolation, diverse redundancy and independence, demonstrated with measured evidence, never assumed.</p>
 
   <div class="cta">
     <a class="btn" href="mailto:zlhk100@gmail.com?subject=Discuss%20a%20role" data-goatcounter-click="cta-discuss-role" data-goatcounter-title="Discuss a role">Discuss a role</a>
@@ -231,15 +238,133 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 </div></header>
 
 <main>
-<section id="purpose" class="purpose"><div class="wrap">
+<section id="purpose" class="purpose"><div class="wrap"><div class="pgrid">
   <div class="mv">
-    <div><span class="label">Mission</span><p>Help teams run critical functions and AI on shared platforms, with behaviour they can predict, defend and evidence.</p>
-      <p class="why">In the Physical AI era, cars, robots, factories and edge systems run real-time, safety- and security-critical workloads on the same silicon as non-deterministic noisy neighbours such as AI inference.</p>
-      <p class="why">Safety and security both come down to three questions: Is the system intact? Is it behaving as intended? Can it recover to a safe, secure state when it isn’t?</p>
-      <p class="why">My focus is designing the answers in, verifying them through system-level analysis, measurement and attestation, and building in resilience: fail-safe or fail-operational at runtime, secure recovery and incident response in the field.</p>
-    </div>
+    <span class="label">Vision</span>
+    <p>When software-defined systems move AI and other best-effort workloads onto the same silicon as functions that must not fail, in vehicles, robots, factories and edge systems, they should be trusted only when their behaviour is measured and verified, not assumed.</p>
+    <span class="label">Mission</span>
+    <p>Help teams run critical functions alongside AI and other best-effort workloads on shared platforms, with behaviour they can measure, attribute, control and verify.</p>
   </div>
-</div></section>
+  <figure class="galton">
+    <canvas id="galton" role="img" aria-label="Animated diagram in the style of a Galton board. Orange particles move at random at the top: bursty inference, interrupts, contention and attackers. One at a time they drop through a field of pegs labelled measure, attribute, control and verify, which is the engineering work. They settle in order into three bins labelled predictable, secure and accountable."></canvas>
+    <figcaption>Measure, attribute, control, verify.</figcaption>
+  </figure>
+  <script>
+(() => {
+  const cv = document.getElementById("galton"), ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let W, H, dpr, L, C;
+  const STEPS = ["Measure", "Attribute", "Control", "Verify"], BINS = ["Predictable", "Secure", "Accountable"], ROWS = 8;
+  const cloud = [], falling = [], bins = [[], [], []]; let last = 0, spawnT = 0, fade = 1;
+  function layout() {
+    dpr = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect();
+    W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const small = W < 560, base = Math.min(W * (small ? 0.62 : 0.5), 520);
+    L = { small, cloudTop: H * 0.04, cloudBot: H * 0.2, apex: H * 0.25, y0: H * 0.3, y1: H * 0.7, base,
+          dx: base / ROWS, binTop: H * 0.76, binBot: H * 0.9, ball: Math.max(3, Math.min(6.5, W * 0.0068)),
+          peg: Math.max(1.8, Math.min(3.4, W * 0.0034)), font: small ? 11 : 14 };
+    L.binX = [W / 2 - base * 0.36, W / 2, W / 2 + base * 0.36]; L.binW = base * 0.3;
+    L.cap = Math.floor((L.binBot - L.binTop) / (L.ball * 1.9)) * Math.max(1, Math.floor(L.binW / (L.ball * 2.1)));
+    cloud.length = 0; const n = small ? 26 : 44;
+    for (let i = 0; i < n; i++) cloud.push(newParticle());
+  }
+  function newParticle() {
+    return { x: W * (0.06 + Math.random() * 0.88), y: L.cloudTop + Math.random() * (L.cloudBot - L.cloudTop),
+             r: L.ball * (0.55 + Math.random() * 0.5) };
+  }
+  function rowY(r) { return L.y0 + (L.y1 - L.y0) * r / (ROWS - 1); }
+  function pegX(r, i) { return W / 2 + (i - r / 2) * L.dx; }
+  function spawn() {
+    const k = Math.floor(Math.random() * cloud.length), p = cloud[k];
+    cloud[k] = newParticle();
+    const target = Math.floor(Math.random() * 3), xs = []; let x = W / 2;
+    for (let r = 0; r < ROWS; r++) {
+      const steer = r >= 4, tx = L.binX[target];
+      let dir = Math.random() < 0.5 ? -1 : 1;
+      if (steer) dir = Math.abs(x - tx) < L.dx * 0.25 ? (Math.random() < 0.5 ? -1 : 1) * 0.0 : (tx > x ? 1 : -1);
+      x += dir * L.dx / 2; xs.push(x);
+    }
+    falling.push({ sx: p.x, sy: p.y, xs, target, t: 0, r: L.ball });
+  }
+  function pos(b) {
+    // t: 0..1 funnel to apex, then 1..ROWS+1 through rows, then into bin
+    if (b.t < 1) { const e = b.t * b.t * (3 - 2 * b.t); return [b.sx + (W / 2 - b.sx) * e, b.sy + (L.apex - b.sy) * e]; }
+    const u = b.t - 1, r = Math.floor(u), f = u - r;
+    if (r < ROWS) {
+      const xA = r === 0 ? W / 2 : b.xs[r - 1], yA = r === 0 ? L.apex : rowY(r - 1) - L.dx * 0.18;
+      const xB = b.xs[r], yB = rowY(r) - L.dx * 0.18;
+      return [xA + (xB - xA) * f, yA + (yB - yA) * f * f];
+    }
+    return [b.xs[ROWS - 1] + (L.binX[b.target] - b.xs[ROWS - 1]) * Math.min(1, f * 1.4), rowY(ROWS - 1) + (L.binBot - rowY(ROWS - 1)) * f * f];
+  }
+  function settle(b) {
+    const bin = bins[b.target]; bin.push(1);
+    if (bins.some(q => q.length >= L.cap)) fade = 0.999;
+  }
+  function stackPos(k, i) {
+    const per = Math.max(1, Math.floor(L.binW / (L.ball * 2.1))), col = i % per, row = Math.floor(i / per);
+    const w = per * L.ball * 2.1;
+    return [L.binX[k] - w / 2 + L.ball * 1.05 + col * L.ball * 2.1, L.binBot - L.ball - row * L.ball * 1.9];
+  }
+  function draw(now) {
+    const dt = Math.min(50, now - (last || now)) / 1000; last = now;
+    const O = css("--orange"), S = css("--sky"), D = css("--navy"), ink = css("--text-head"), steel = css("--text-dim"), rule = css("--border");
+    ctx.clearRect(0, 0, W, H);
+    // entropy cloud: Brownian motion
+    ctx.fillStyle = O;
+    for (const p of cloud) {
+      if (!reduce) { p.x += (Math.random() - 0.5) * 60 * dt; p.y += (Math.random() - 0.5) * 60 * dt; }
+      p.x = Math.min(W * 0.97, Math.max(W * 0.03, p.x)); p.y = Math.min(L.cloudBot, Math.max(L.cloudTop, p.y));
+      ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // pegs, grouped by step
+    for (let r = 0; r < ROWS; r++) {
+      ctx.fillStyle = r < 4 ? steel : D; ctx.globalAlpha = r < 4 ? 0.55 : 1;
+      for (let i = 0; i <= r; i++) { ctx.beginPath(); ctx.arc(pegX(r, i), rowY(r), L.peg, 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = `500 ${L.font}px "IBM Plex Sans", system-ui, sans-serif`; ctx.textBaseline = "middle";
+    for (let s = 0; s < 4; s++) {
+      const y = (rowY(2 * s) + rowY(2 * s + 1)) / 2, x = W / 2 + (2 * s + 1) / 2 * L.dx + L.dx * 0.9;
+      ctx.fillStyle = s < 2 ? steel : ink; ctx.textAlign = "left"; ctx.fillText(STEPS[s], x, y);
+    }
+    // bins
+    ctx.strokeStyle = D; ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      const x0 = L.binX[k] - L.binW / 2, x1 = L.binX[k] + L.binW / 2;
+      ctx.beginPath(); ctx.moveTo(x0, L.binTop); ctx.lineTo(x0, L.binBot + 1); ctx.lineTo(x1, L.binBot + 1); ctx.lineTo(x1, L.binTop); ctx.stroke();
+      ctx.fillStyle = D; ctx.globalAlpha = fade;
+      bins[k].forEach((_, i) => { const [x, y] = stackPos(k, i); ctx.beginPath(); ctx.arc(x, y, L.ball, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1; ctx.fillStyle = ink; ctx.textAlign = "center";
+      ctx.font = `700 ${L.font + 1}px "IBM Plex Sans", system-ui, sans-serif`;
+      ctx.fillText(BINS[k], L.binX[k], L.binBot + (H - L.binBot) / 2 + 2);
+    }
+    // falling balls
+    for (const b of falling) {
+      if (!reduce) b.t += dt * (b.t < 1 ? 1.6 : 3.2);
+      const [x, y] = pos(b), stage = b.t - 1;
+      ctx.fillStyle = stage < 2 ? O : stage < ROWS ? S : D;
+      ctx.beginPath(); ctx.arc(x, y, b.r, 0, 7); ctx.fill();
+    }
+    for (let i = falling.length - 1; i >= 0; i--) if (falling[i].t >= ROWS + 2) { settle(falling[i]); falling.splice(i, 1); }
+    if (fade < 1) { fade -= dt * 0.8; if (fade <= 0) { bins.forEach(q => q.length = 0); fade = 1; } }
+    spawnT += dt; if (!reduce && spawnT > 0.32) { spawnT = 0; spawn(); }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  function staticFrame() {
+    [9, 7, 8].forEach((n, k) => { for (let i = 0; i < n; i++) bins[k].push(1); });
+    for (let j = 0; j < 6; j++) { spawn(); falling[j].t = 1 + j * 1.5; }
+    draw(performance.now());
+  }
+  layout();
+  if (reduce) staticFrame(); else requestAnimationFrame(draw);
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); bins.forEach(q => q.length = 0); falling.length = 0; if (reduce) staticFrame(); }, 150); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (reduce) draw(performance.now()); });
+})();
+      </script>
+</div></div></section>
 
 <section id="record" class="record"><div class="wrap">
   <span class="label">Track record</span>
@@ -252,7 +377,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
         <li>Conceived and led the real-time benchmark behind Linaro’s first <span class="nb">Tier-1</span> automotive win</li>
         <li>Optimised a virtio-gpu graphics pipeline to within the customer’s virtualisation-overhead target, at parity with the previous stack</li>
         <li>Delivered industrial telemetry for national critical infrastructure, fail-operational over diverse redundant channels</li>
-        <li>Published <a href="https://github.com/zlhk100/physical-ai-mixed-criticality">MCIB</a>, an open interference-benchmark specification; first measurement campaign planned</li>
+        <li>Published <a href="https://github.com/zlhk100/physical-ai-mixed-criticality">MCIB</a>, an open interference-benchmark specification, succeeded by <a href="https://github.com/hopbound/hopbound">HopBound</a></li>
       </ul>
       <p class="tech">QNX · AGL · Android Automotive · Gunyah · Xen · KVM · timing analysis · interference attribution · GPU virtualisation</p>
     </div>
@@ -320,6 +445,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <p>A benchmark framework for five RTOS primitives under PREEMPT_RT, using PMU and ftrace analysis to attribute latency outliers. It became Linaro’s first automotive benchmark capability and the technical foundation of its first Tier-1 automotive engagement.</p>
     <div class="more"><a href="https://doi.org/10.5281/zenodo.20967588">Paper</a><a href="https://doi.org/10.5281/zenodo.20970757">Slides</a></div>
   </div>
+  <div class="item">
+    <h3>MCIB: Mixed-Criticality Interference Benchmark</h3>
+    <div class="meta">Linaro era · conceived and published</div>
+    <p>An open, platform-neutral specification for attributing interference between AI inference and real-time control on shared silicon: an interference taxonomy, an attribution protocol and a results schema with mandatory provenance. The harness is validated on a Raspberry Pi 4B under PREEMPT_RT. Its successor is HopBound.</p>
+    <div class="more"><a href="library/mixed-criticality-primer.html">Background primer</a><a href="https://github.com/zlhk100/physical-ai-mixed-criticality">GitHub repository</a></div>
+  </div>
   <p class="group"><span class="promise">Secure</span><span class="pname">Full-stack platform security and confidential computing</span></p>
   <div class="item">
     <h3>Security and conformance assessment of an automotive SoC BSP</h3>
@@ -363,10 +494,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <div class="more"><a href="work/vcockpit.html">Case study</a><a href="https://github.com/zlhk100/vcockpit">GitHub repository</a><a href="https://github.com/zlhk100/vcockpit/blob/main/docs/codelab.md">Codelab</a><a href="https://devpost.com/software/vcockpit-qnx-and-linux-cockpit-displays-on-one-pc">Demo video</a></div>
   </div>
   <div class="item">
-    <h3>MCIB: Mixed-Criticality Interference Benchmark</h3>
-    <p>An open, platform-neutral specification for attributing interference between AI inference and real-time control on shared silicon: an interference taxonomy, an attribution protocol and a results schema with mandatory provenance. The harness is validated on a Raspberry Pi 4B under PREEMPT_RT; the first measurement campaign is planned on Renesas R-Car V4H.</p>
-    <div class="tags"><span class="tag">Apache-2.0</span><span class="tag">CC BY 4.0</span><span class="tag">PREEMPT_RT</span></div>
-    <div class="more"><a href="https://github.com/zlhk100/physical-ai-mixed-criticality">GitHub repository</a><a href="library/mixed-criticality-primer.html">Background primer</a><a href="follow.html">Follow updates</a></div>
+    <h3>HopBound: per-hop timing evidence</h3>
+    <p>Where AI and real-time control share a platform, a deadline belongs to a chain of hops, and it is met only if every hop keeps its promise under the load the system really carries. HopBound is an open method for that evidence: a per-hop breakdown that adds up to the end-to-end time, each late outlier traced to its cause, and each control decision checked by measuring again. It is built from first principles and public knowledge as the successor to MCIB. The specification is in progress, and its foundation is planned on vcockpit, which also tests the native-parity, shift-left approach.</p>
+    <div class="tags"><span class="tag">Apache-2.0</span><span class="tag">CC BY 4.0</span><span class="tag">Specification</span></div>
+    <div class="more"><a href="https://github.com/hopbound/hopbound">GitHub repository</a><a href="library/chain-of-timing.html">Position paper</a><a href="follow.html">Follow updates</a></div>
   </div>
   <div class="item">
     <h3>anchorstamp: attested execution evidence for AI agents</h3>
@@ -468,7 +599,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <span class="label">Career path</span>
   <h2>Where I’ve worked</h2>
   <ol class="path">
-    <li><span class="org">Independent research</span><span class="title">Physical AI and AI-agent accountability</span><p>MCIB and anchorstamp, both open source.</p></li>
+    <li><span class="org">Independent research</span><span class="title">Physical AI and AI-agent accountability</span><p>HopBound, vcockpit and anchorstamp, all open source.</p></li>
     <li><span class="org">Linaro</span><span class="title">Principal Tech Lead</span><p>Led a distributed team of senior engineers while serving as service team manager, pre-sales solution architect, delivery director and tech lead, for automotive, aviation and industrial customers.</p></li>
     <li><span class="org">NXM Labs</span><span class="title">Director of Firmware Security</span><p>IoT security architecture, device identity and PSA Certified Level 2.</p></li>
     <li><span class="org">BlackBerry</span><span class="title">Senior System Security Engineer</span><p>TrustZone-based OS integrity monitoring; Android and Linux security hardening.</p></li>
