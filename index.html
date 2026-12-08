@@ -357,9 +357,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <span class="label">Open research</span>
   <h2>Current projects</h2>
   <div class="item">
-    <h3>vcockpit: QNX and Linux cockpit displays on one PC</h3>
-    <p>A shift-left development environment for vehicle cockpits: a QNX 8.0 instrument cluster and a Linux guest run in separate virtual machines and are composed into one display on a PC, with each frame handed over as a dma-buf file descriptor and never copied by the proxy, input forwarded to the guest under the pointer, and a one-command launcher. A separate monitor checks the telltales the driver would actually see. Entered in the QNX Global Hackathon 2026.</p>
-    <div class="tags"><span class="tag">C</span><span class="tag">QNX 8.0</span><span class="tag">GPL-2.0-or-later</span><span class="tag">CC BY 4.0</span></div>
+    <h3>vcockpit: QNX and Linux cockpit with a virtual ECU on one PC</h3>
+    <p>A shift-left development environment for vehicle cockpits: a QNX 8.0 instrument cluster and a Linux guest run in separate virtual machines and are composed into one display on a PC, with each frame handed over as a dma-buf file descriptor and never copied by the proxy, input forwarded to the guest under the pointer, and a one-command launcher. A Zephyr virtual ECU drives the QNX cluster over CAN through Eclipse Kuksa, with a defined fail-safe when signals stop. A separate monitor checks the telltales the driver would actually see. Entered in the QNX Global Hackathon 2026.</p>
+    <div class="tags"><span class="tag">C</span><span class="tag">QNX 8.0</span><span class="tag">Zephyr</span><span class="tag">CAN</span><span class="tag">Eclipse Kuksa</span><span class="tag">GPL-2.0-or-later</span><span class="tag">CC BY 4.0</span></div>
     <div class="more"><a href="work/vcockpit.html">Case study</a><a href="https://github.com/zlhk100/vcockpit">GitHub repository</a><a href="https://github.com/zlhk100/vcockpit/blob/main/docs/codelab.md">Codelab</a><a href="https://devpost.com/software/vcockpit-qnx-and-linux-cockpit-displays-on-one-pc">Demo video</a></div>
   </div>
   <div class="item">

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vcockpit: QNX and Linux cockpit displays on one PC — Lei Zhou</title>
-<meta name="description" content="Case study: vcockpit composes a QNX 8.0 instrument cluster and a Linux guest, each in its own virtual machine, into one cockpit display on a PC, so cockpit software can be built and integrated before vehicle hardware exists.">
+<title>vcockpit: QNX and Linux cockpit with a virtual ECU on one PC — Lei Zhou</title>
+<meta name="description" content="Case study: vcockpit composes a QNX 8.0 instrument cluster and a Linux guest, each in its own virtual machine, into one cockpit display on a PC, and drives the cluster from a virtual ECU over CAN, so cockpit software can be built and integrated before vehicle hardware exists.">
 <meta name="author" content="Lei Zhou">
 <link rel="canonical" href="https://zlhk100.github.io/work/vcockpit.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://zlhk100.github.io/work/vcockpit.html">
-<meta property="og:title" content="vcockpit: QNX and Linux cockpit displays on one PC — case study">
-<meta property="og:description" content="A QNX 8.0 instrument cluster and a Linux guest in separate VMs, composed into one cockpit display on a PC. Open source.">
+<meta property="og:title" content="vcockpit: QNX and Linux cockpit with a virtual ECU on one PC — case study">
+<meta property="og:description" content="A QNX 8.0 instrument cluster and a Linux guest in separate VMs, composed into one cockpit display on a PC, with a Zephyr virtual ECU driving the cluster over CAN. Open source.">
 <meta property="og:image" content="https://zlhk100.github.io/assets/og-vcockpit.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,17 +19,17 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"TechArticle","@id":"https://zlhk100.github.io/work/vcockpit.html#article",
-  "headline":"vcockpit: QNX and Linux cockpit displays on one PC",
-  "description":"A QNX 8.0 instrument cluster and a Linux guest, each in its own virtual machine, composed into one cockpit display on a PC.",
+  "headline":"vcockpit: QNX and Linux cockpit with a virtual ECU on one PC",
+  "description":"A QNX 8.0 instrument cluster and a Linux guest, each in its own virtual machine, composed into one cockpit display on a PC, with a Zephyr virtual ECU driving the cluster over CAN.",
   "url":"https://zlhk100.github.io/work/vcockpit.html","image":"https://zlhk100.github.io/assets/og-vcockpit.png",
-  "datePublished":"2026-11-14","dateModified":"2026-11-14","inLanguage":"en",
+  "datePublished":"2026-11-14","dateModified":"2026-12-08","inLanguage":"en",
   "author":{"@id":"https://zlhk100.github.io/#lei"},"isPartOf":{"@id":"https://zlhk100.github.io/#site"},
   "license":"https://creativecommons.org/licenses/by/4.0/",
   "about":{"@id":"https://github.com/zlhk100/vcockpit"}},
  {"@type":"SoftwareSourceCode","@id":"https://github.com/zlhk100/vcockpit","name":"vcockpit",
   "codeRepository":"https://github.com/zlhk100/vcockpit","programmingLanguage":"C",
   "license":"https://spdx.org/licenses/GPL-2.0-or-later.html","author":{"@id":"https://zlhk100.github.io/#lei"},
-  "keywords":"QNX 8.0, QEMU, virtio-gpu, dma-buf, Wayland, Weston IVI shell, software-defined vehicle, cockpit display"}
+  "keywords":"QNX 8.0, QEMU, virtio-gpu, dma-buf, Wayland, Weston IVI shell, software-defined vehicle, cockpit display, virtual ECU, Zephyr, CAN, Eclipse Kuksa"}
 ]}
 </script>
 <link rel="alternate" type="application/atom+xml" title="Lei Zhou — updates" href="../feed.xml">
@@ -124,9 +124,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 </div></div>
 
 <header class="hero"><div class="wrap">
-  <span class="label">Case study · Mixed-criticality and virtualisation</span>
-  <h1>vcockpit: QNX and Linux cockpit displays on one PC</h1>
-  <p class="sub">A QNX 8.0 instrument cluster and a Linux guest run in separate virtual machines and are composed into one cockpit display on a desktop PC, so cockpit software can be built and integrated before the vehicle hardware exists.</p>
+  <span class="label">Case study · Mixed-criticality, virtualisation and virtual ECUs</span>
+  <h1>vcockpit: QNX and Linux cockpit with a virtual ECU on one PC</h1>
+  <p class="sub">A QNX 8.0 instrument cluster and a Linux guest run in separate virtual machines and are composed into one cockpit display on a desktop PC, so cockpit software can be built and integrated before the vehicle hardware exists. A Zephyr virtual ECU drives the cluster over a virtual CAN bus.</p>
   <div class="meta">Independent open-source project · sole author · QNX Global Hackathon 2026 entry</div>
 </div></header>
 
@@ -137,6 +137,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <h2>The cockpit screen is where isolated systems meet</h2>
   <p>A vehicle cockpit is one screen showing the work of several systems that must stay isolated from each other: a safety-relevant instrument cluster next to an infotainment stack that is updated often. In a software-defined vehicle they usually run as separate guests on one SoC, and the display is the one place where their output has to come together.</p>
   <p>Software for that screen normally waits for prototype hardware. vcockpit moves the work earlier: the same guest operating systems run as virtual machines on an ordinary PC, and their displays are composed the way a cockpit composes them, so teams can develop and integrate cockpit software with fast iteration and fewer hardware dependencies, then move it to the target platform.</p>
+  <p>The cluster also depends on signals from other electronic control units (ECUs), and those arrive late too. vcockpit runs one of those ECUs as a virtual machine as well, so the path from a CAN frame to a telltale is built and tested on the same PC.</p>
 </section>
 
 <section>
@@ -148,6 +149,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <li><strong>The composition policy.</strong> A cockpit needs fixed zones and an explicit stacking order, not desktop windows. Weston with the COVESA IVI shell places each guest’s output as a numbered surface at pixel coordinates on its own layer. A compositor that assigns roles such as fullscreen or split would not give a fixed multi-zone layout without custom policy.</li>
   </ul>
   <p>Then came the details that only show up when it runs: QEMU’s D-Bus display needs the legacy VGA console disabled; importing a dma-buf inside a D-Bus callback can deadlock a GLib main loop; guest frames with an alpha channel left trails on the host until they were imported as opaque and the compositor got an opaque background; and the IVI shell drops keyboard focus when the host window loses focus. Each one is written up with its cause and fix in the repository.</p>
+  <p><strong>Signals, not only pixels.</strong> A cluster must decide what to show when a signal is malformed, late or gone. The first design declared signals lost when the receiver’s word stopped changing; end-to-end testing showed that a receiver that keeps publishing stale values defeats that rule. The design was fixed first (lost also means “no signal valid”), then the code and its tests.</p>
 </section>
 
 <section>
@@ -164,6 +166,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <li><strong>One QEMU, one private D-Bus bus and one proxy per guest.</strong> Guests do not share a display connection, and each proxy is its own process.</li>
     <li><strong>Fail visibly.</strong> The proxy refuses QEMU’s pixel-copy methods, so a guest that cannot provide dma-bufs shows an error instead of silently falling back to copying frames through the CPU.</li>
     <li><strong>Production habits on a proof of concept.</strong> The QNX programs are developed following ASIL-B-oriented practices; they are not certified. Owned C code follows a written coding standard enforced by a <code>make check</code> gate.</li>
+    <li><strong>Untrusted input stays out of the cluster.</strong> Network data stops at a separate receiver process that checks every field; the gauge reads one shared-memory word and opens no socket. A fault the monitor finds is reported back to the signal source.</li>
   </ul>
 </section>
 
@@ -186,6 +189,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <li><strong><code>vcockpit.sh start | stop | status</code></strong>: brings the whole cockpit up and down, checking each step, while both guests start their content at boot.</li>
     <li><strong>A codelab</strong>: QNX 8.0 graphics from QEMU into a Wayland compositor, step by step.</li>
   </ul>
+  <figure class="fig">
+    <picture>
+      <source srcset="../assets/vcockpit-vecu-diagram.webp" type="image/webp">
+      <img src="../assets/vcockpit-vecu-diagram.png" width="2800" height="1800" loading="lazy" alt="Signal path on one Linux PC: a Zephyr virtual chassis ECU in QEMU sends CAN frames on the virtual CAN bus vcan0; the Eclipse Kuksa CAN provider turns them into VSS signals in the Kuksa Databroker; a forwarder subscribes and sends the signals over UDP to vehicle-receiver in the QNX guest, which publishes them in shared memory for cluster-gauge. cluster-gauge draws through QNX Screen; telltale-monitor reads the display back and compares it with the state the gauge commanded, and its fault word returns through vehicle-receiver and the forwarder to the ECU as a CAN frame on vcan0. QNX and Debian frames reach the host compositor through their own proxies; the host GPU is shared.">
+    </picture>
+    <figcaption>From a CAN frame to a telltale and back: signals travel ECU → virtual CAN bus → Kuksa → receiver → gauge; a fault the monitor finds returns to the ECU as a CAN frame.</figcaption>
+  </figure>
+  <div class="more"><a href="https://github.com/zlhk100/vcockpit/blob/main/docs/virtual-ecu.md">Why a virtual ECU</a><a href="https://github.com/zlhk100/vcockpit/blob/main/docs/virtual-can.md">How a CAN frame leaves a virtual ECU</a></div>
 </section>
 
 <section>
@@ -196,10 +207,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <div class="fact"><b>Cluster frame rate</b>60 fps with no overruns over a 30-second run; longest frame 19.4 ms</div>
     <div class="fact"><b>Telltale check</b>Injected telltale faults detected in 265–284 ms in testing, inside the 500 ms design target</div>
     <div class="fact"><b>One command</b>Start, stop and status for the whole cockpit, verified on three consecutive clean runs</div>
+    <div class="fact"><b>Virtual ECU path</b>Every scripted change of speed, turn lamps and brake reaches the cluster; stopping the ECU brings up the fail-safe and starting it recovers; faults the monitor finds reach the ECU; start, stop and status pass on three consecutive clean runs with the virtual ECU</div>
     <div class="fact"><b>Open source</b>Code GPL-2.0-or-later, documentation CC BY 4.0, every file SPDX-tagged</div>
     <div class="fact"><b>Submission</b>Entered in the QNX Global Hackathon 2026, Developer Tooling &amp; Host Tools, with a codelab</div>
   </div>
-  <p class="note">Tested on one machine: an Ubuntu 22.04 host with an AMD GPU, QEMU 9.2.4 and virglrenderer 1.3.0. Whether buffers stay in GPU memory end to end has not been measured yet. The telltale timings are design targets, not derived from a hazard analysis, and in the tested setup the guest’s window manager, not the monitor, decided how its warning band was shown.</p>
+  <p class="note">Tested on one machine: an Ubuntu 22.04 host with an AMD GPU, QEMU 9.2.4 and virglrenderer 1.3.0. Whether buffers stay in GPU memory end to end has not been measured yet. The telltale timings are design targets, not derived from a hazard analysis. After a fault, the guest’s window manager pauses the gauge and the screen freezes or goes blank, so the monitor’s warning window is not seen; a host-side warning layer is planned. The virtual ECU runs under instruction emulation and the virtual CAN bus has no timing or arbitration, so the signal path is checked for behaviour, not for vehicle timing.</p>
 </section>
 
 <section>
@@ -210,6 +222,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <li><strong>A warning layer on the host.</strong> A telltale warning placed by the IVI compositor above every guest surface would not depend on any guest’s window manager.</li>
     <li><strong>Frame path measurement.</strong> Confirm whether buffers stay in GPU memory end to end, and measure frame latency and jitter with both guests at 60 fps.</li>
     <li><strong>Parity on target hardware.</strong> The same composition contract on an automotive SoC, and on cloud hosts for development at scale.</li>
+    <li><strong>More virtual ECUs.</strong> More ECUs and signals on the same bus, and recorded CAN drives replayed onto it.</li>
+    <li><strong>Scenarios as a gate.</strong> Running the scenario checks on every change, as a verification gate before any hardware is involved.</li>
+    <li><strong>Swap virtual for real, one piece at a time.</strong> A CAN adapter to a bench ECU; the QNX guest on an automotive SoC.</li>
+    <li><strong>Authenticated messages.</strong> On the bus (for example SecOC) and between domains.</li>
   </ul>
   <div class="more"><a href="https://github.com/zlhk100/vcockpit">GitHub repository</a><a href="https://github.com/zlhk100/vcockpit/blob/main/docs/codelab.md">Codelab</a><a href="https://devpost.com/software/vcockpit-qnx-and-linux-cockpit-displays-on-one-pc">Demo video and hackathon entry</a><a href="https://github.com/zlhk100/vcockpit/blob/main/docs/findings.md">Pitfalls and fixes</a></div>
   <div class="more"><a href="../#research">← Back to open research</a></div>
